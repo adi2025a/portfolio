@@ -26,7 +26,7 @@ export const profile = {
         "RAG Systems Developer",
         "AI Security Enthusiast"
     ],
-    resumeUrl: "https://drive.google.com/file/d/17aYtZkac99vgFYImIlDj-91sT2VKWkLb/view?usp=sharing",
+    resumeUrl: "#/resume",
     location: "India",
 };
 

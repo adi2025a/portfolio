@@ -12,11 +12,41 @@ import { TimelineSection } from './components/TimelineSection';
 import { CertificationsSection } from './components/CertificationsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { ResumePage } from './components/ResumePage';
 
 export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('hero');
+  const [currentView, setCurrentView] = useState<'home' | 'resume'>('home');
 
   useEffect(() => {
+    const handleRoute = () => {
+      const hash = window.location.hash.toLowerCase();
+      const path = window.location.pathname.toLowerCase();
+      if (
+        hash === '#/resume' ||
+        hash === '#resume' ||
+        path.endsWith('/resume') ||
+        path.endsWith('/resume.html')
+      ) {
+        setCurrentView('resume');
+      } else {
+        setCurrentView('home');
+      }
+    };
+
+    handleRoute();
+    window.addEventListener('hashchange', handleRoute);
+    window.addEventListener('popstate', handleRoute);
+
+    return () => {
+      window.removeEventListener('hashchange', handleRoute);
+      window.removeEventListener('popstate', handleRoute);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (currentView === 'resume') return;
+
     // Dynamically set page title from data.ts
     document.title = `${profile.name} — ${profile.title}`;
 
@@ -52,7 +82,16 @@ export const App: React.FC = () => {
     handleScroll();
 
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [currentView]);
+
+  const handleBackToHome = () => {
+    window.location.hash = '';
+    setCurrentView('home');
+  };
+
+  if (currentView === 'resume') {
+    return <ResumePage onBack={handleBackToHome} />;
+  }
 
   return (
     <div className="portfolio-app">

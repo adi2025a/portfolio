@@ -61,10 +61,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
           {profile.resumeUrl && (
             <a
               href={profile.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={profile.resumeUrl.startsWith('http') ? '_blank' : undefined}
+              rel={profile.resumeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
               className="navbar-resume-btn"
-              title="View Resume in new tab"
+              title="View Resume"
             >
               <FileText size={14} />
               <span>Resume</span>
@@ -118,8 +118,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
               <div className="mobile-resume-wrap">
                 <a
                   href={profile.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={profile.resumeUrl.startsWith('http') ? '_blank' : undefined}
+                  rel={profile.resumeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
                   className="btn btn-primary full-width"
                   onClick={() => setMobileMenuOpen(false)}
                 >

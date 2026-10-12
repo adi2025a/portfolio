@@ -70,12 +70,12 @@ export const AboutSection: React.FC = () => {
                 <div className="about-resume-cta">
                   <a
                     href={profile.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={profile.resumeUrl.startsWith('http') ? '_blank' : undefined}
+                    rel={profile.resumeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
                     className="btn btn-primary"
                   >
                     <FileText size={16} />
-                    <span>View Verified Resume</span>
+                    <span>View Resume</span>
                     <ArrowUpRight size={15} />
                   </a>
                 </div>

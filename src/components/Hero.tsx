@@ -100,12 +100,12 @@ export const Hero: React.FC = () => {
           {profile.resumeUrl && (
             <a
               href={profile.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={profile.resumeUrl.startsWith('http') ? '_blank' : undefined}
+              rel={profile.resumeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
               className="btn btn-secondary"
             >
               <FileText size={16} />
-              <span>Download Resume</span>
+              <span>Resume</span>
               <ArrowUpRight size={14} />
             </a>
           )}

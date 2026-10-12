@@ -91,8 +91,8 @@ export const ContactSection: React.FC = () => {
               {profile.resumeUrl && (
                 <a
                   href={profile.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={profile.resumeUrl.startsWith('http') ? '_blank' : undefined}
+                  rel={profile.resumeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
                   className="contact-resume-link"
                 >
                   <FileText size={14} />
