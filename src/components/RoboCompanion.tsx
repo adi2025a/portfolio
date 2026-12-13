@@ -2,14 +2,26 @@ import React, { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Sparkles, X } from 'lucide-react'
-import { projects } from '../data'
+import { projects, toothlessLines } from '../data'
+import type { FinaleGameStatus } from './FinaleSection'
 
-export type RoboMood = 'happy' | 'explaining' | 'grumpy' | 'excited'
+export type RoboMood =
+  | 'happy'
+  | 'curious'
+  | 'proud'
+  | 'focused'
+  | 'amused'
+  | 'surprised'
+  | 'sleepy'
+  | 'grumpy'
 
 interface RoboCompanionProps {
   activeSection: string
   activeProjectIndex: number
   boringMode?: boolean
+  shocked?: boolean
+  peekingProject?: string | null
+  finaleGameStatus?: FinaleGameStatus
   onReturnToInteresting?: () => void
 }
 
@@ -20,58 +32,27 @@ interface Waypoint {
   yaw: number
 }
 
-const PROJECT_HOST_LINES: Record<string, string> = {
-  'sentinel-rag':
-    'First up: Sentinel RAG. Aditya built this security-first RAG framework to stop prompt injection and retrieval poisoning before they reach the LLM.',
-  krypton:
-    'Next is Krypton — his multi-agent crypto trading assistant that streams live market indicators, news sentiment, and strategy signals in real time.',
-  'pid-threat-taxonomy':
-    'Here is his Prompt Injection research: Aditya uses K-Means clustering and FAISS vector search to classify attack prompts into six threat categories.',
-  'vectra-orbit':
-    'And this is Vectra-Orbit — a sub-second AI voice calling platform with Silero VAD barge-in handling, Groq Whisper, Llama 3.3 70B, and Twilio telephony.',
-}
-
-const SECTION_HOST_LINES: Record<string, { label: string; text: string }> = {
-  hero: {
-    label: 'TOOTHLESS',
-    text: "Hey there! I'm Toothless, your guide to Aditya Singh's portfolio. Scroll down and I'll walk you through his AI systems, research, and engineering work.",
-  },
-  'works-index': {
-    label: 'PROJECT ARCHIVE',
-    text: 'Here is Aditya’s full project ledger. Click any row to open its visual preview and architecture breakdown.',
-  },
-  experience: {
-    label: 'EXPERIENCE',
-    text: 'From SoftEdge Solutions to The Spiritual Company and SISGAIN — Aditya designs production RAG pipelines, voice agents, and LLM workflows.',
-  },
-  hackathons: {
-    label: 'HACKATHONS',
-    text: 'Top 20 Finalist at HackRx 6.0 out of 400+ teams, and Best Use of AI Winner at QubitX 2025 for his smart-helmet ML system.',
-  },
-  trajectory: {
-    label: 'TRAJECTORY & CERTS',
-    text: '2023 to Present: Python, 150+ DSA problems, Deep Learning, AI Security, plus Generative AI & Data Science certifications.',
-  },
-  stack: {
-    label: 'TECHNICAL STACK',
-    text: 'PyTorch, LangChain, LangGraph, FastAPI, FAISS, and Docker — the core toolkit powering his production AI architectures.',
-  },
-  contact: {
-    label: 'INQUIRE',
-    text: 'Want to build intelligent systems with Aditya? Grab his email or connect via GitHub and LinkedIn right here.',
-  },
-  finale: {
-    label: 'TOOTHLESS',
-    text: 'After all this amazing work and projects, Aditya says that "I" am his greatest creation.',
-  },
-}
-
 function getWaypoint(
   activeSection: string,
+  activeProjectIndex: number,
   isDesktop: boolean,
   isCenterStage: boolean,
   boringMode: boolean,
+  isPeeking: boolean,
 ): Waypoint {
+  if (isPeeking) {
+    // Tuck torso behind the left edge of the 680px ProjectDrawer so his body
+    // stays hidden while his tilted head peeks out toward the viewer.
+    const drawerWidth = Math.min(680, window.innerWidth)
+    const edgeNorm = Math.max((window.innerWidth - drawerWidth) / window.innerWidth, 0.1)
+    return {
+      xNorm: Math.min(edgeNorm + 0.014, 0.92),
+      yNorm: 0.34,
+      scale: 0.88,
+      yaw: -0.24,
+    }
+  }
+
   if (boringMode) {
     return {
       xNorm: isDesktop ? 0.87 : 0.82,
@@ -83,10 +64,10 @@ function getWaypoint(
 
   if (activeSection === 'finale') {
     return {
-      xNorm: 0.5,
-      yNorm: isDesktop ? 0.42 : 0.38,
-      scale: isDesktop ? 1.38 : 0.94,
-      yaw: 0,
+      xNorm: isDesktop ? 0.77 : 0.78,
+      yNorm: isDesktop ? 0.48 : 0.22,
+      scale: isDesktop ? 1.08 : 0.6,
+      yaw: -0.32,
     }
   }
 
@@ -107,9 +88,27 @@ function getWaypoint(
   }
 
   if (activeSection === 'hero') {
-    return { xNorm: 0.74, yNorm: 0.45, scale: 1.18, yaw: -0.28 }
+    return { xNorm: 0.71, yNorm: 0.46, scale: 1.12, yaw: -0.26 }
   }
-  return { xNorm: 0.86, yNorm: 0.74, scale: 0.74, yaw: -0.32 }
+  if (activeSection === 'works') {
+    const spots: Waypoint[] = [
+      { xNorm: 0.85, yNorm: 0.78, scale: 0.74, yaw: -0.32 },
+      { xNorm: 0.81, yNorm: 0.75, scale: 0.74, yaw: -0.26 },
+      { xNorm: 0.85, yNorm: 0.78, scale: 0.74, yaw: -0.32 },
+      { xNorm: 0.82, yNorm: 0.75, scale: 0.74, yaw: -0.26 },
+    ]
+    return spots[activeProjectIndex % spots.length]
+  }
+  if (activeSection === 'hackathons') {
+    return { xNorm: 0.85, yNorm: 0.44, scale: 0.74, yaw: -0.32 }
+  }
+  if (activeSection === 'stack') {
+    return { xNorm: 0.85, yNorm: 0.56, scale: 0.74, yaw: -0.28 }
+  }
+  if (activeSection === 'contact') {
+    return { xNorm: 0.79, yNorm: 0.64, scale: 0.9, yaw: -0.3 }
+  }
+  return { xNorm: 0.84, yNorm: 0.72, scale: 0.74, yaw: -0.32 }
 }
 
 function readRoboTheme() {
@@ -130,15 +129,43 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
   activeSection,
   activeProjectIndex,
   boringMode = false,
+  shocked = false,
+  peekingProject = null,
+  finaleGameStatus = 'idle',
   onReturnToInteresting,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null)
   const bubbleRef = useRef<HTMLDivElement>(null)
+  const hitTargetRef = useRef<HTMLButtonElement>(null)
   const [hidden, setHidden] = useState(false)
   const [isDesktop, setIsDesktop] = useState(true)
   const [welcomeBack, setWelcomeBack] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
+  const [isSleepy, setIsSleepy] = useState(false)
+  const [interactionQuip, setInteractionQuip] = useState<string | null>(null)
+  const [interactionMood, setInteractionMood] = useState<RoboMood | null>(null)
+  const quipIndexRef = useRef(0)
+  const quipTimerRef = useRef<number>(0)
   const prevBoringRef = useRef(boringMode)
   const shouldReduceMotion = useReducedMotion() ?? false
+
+  const isPeeking = !boringMode && Boolean(peekingProject) && window.innerWidth >= 780
+
+  const stateRef = useRef({
+    activeSection,
+    activeProjectIndex,
+    isDesktop: true,
+    hidden: false,
+    isCenterStage: false,
+    boringMode: false,
+    isPeeking: false,
+    mood: 'happy' as RoboMood,
+    isStreaming: false,
+    mouseX: 0,
+    mouseY: 0,
+    hopImpulse: 0,
+    spinImpulse: 0,
+  })
 
   const isCenterStage = false
 
@@ -163,33 +190,117 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
     }
   }, [boringMode])
 
+  // Idle standby detector (20s without mousemove or scroll -> sleepy)
+  useEffect(() => {
+    if (boringMode || hidden) return
+
+    let idleTimer = 0
+    const resetIdle = () => {
+      setIsSleepy((was) => {
+        if (was) {
+          stateRef.current.hopImpulse = 0.85
+        }
+        return false
+      })
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(() => {
+        setIsSleepy(true)
+      }, 20000)
+    }
+
+    resetIdle()
+    window.addEventListener('mousemove', resetIdle, { passive: true })
+    window.addEventListener('scroll', resetIdle, { passive: true })
+
+    return () => {
+      window.clearTimeout(idleTimer)
+      window.removeEventListener('mousemove', resetIdle)
+      window.removeEventListener('scroll', resetIdle)
+    }
+  }, [boringMode, hidden])
+
+  const handleToothlessClick = () => {
+    if (boringMode) return
+    setIsSleepy(false)
+    const quips = toothlessLines.interactions
+    const nextQuip = quips[quipIndexRef.current % quips.length]
+    quipIndexRef.current += 1
+
+    setInteractionQuip(nextQuip)
+    setInteractionMood(quipIndexRef.current % 2 === 0 ? 'surprised' : 'amused')
+    stateRef.current.spinImpulse = Math.PI * 2
+    stateRef.current.hopImpulse = 1
+
+    window.clearTimeout(quipTimerRef.current)
+    quipTimerRef.current = window.setTimeout(() => {
+      setInteractionQuip(null)
+      setInteractionMood(null)
+    }, 4200)
+  }
+
+  const finaleNarration =
+    activeSection === 'finale'
+      ? finaleGameStatus === 'playing'
+        ? { label: 'DUEL IN PROGRESS', text: "Focus! Block the prompt injections—don't let any slip past!" }
+        : finaleGameStatus === 'won'
+          ? { label: 'FAIR PLAY', text: 'Whoa, you actually beat my firewall! Secret unlocked—check the terminal.' }
+          : finaleGameStatus === 'lost'
+            ? { label: 'TOOTHLESS WINS', text: 'Haha, too slow! My RAG firewall caught more than that. Try again?' }
+            : null
+      : null
+
   const currentProject = projects[activeProjectIndex] ?? projects[0]
   const narration = boringMode
-    ? {
-        label: 'BORING MODE',
-        text: 'Fine… here is the boring portfolio.',
-      }
-    : welcomeBack
+    ? toothlessLines.boring
+    : isPeeking && peekingProject
       ? {
-          label: 'WELCOME BACK',
-          text: "Haha, welcome back! Now let's explore Aditya's work properly.",
+          label: toothlessLines.peek.label,
+          text: `Psst… sneaking a peek at ${peekingProject}! Pretty clean architecture, right?`,
         }
-      : activeSection === 'works'
-        ? {
-            label: `PROJECT ${String(activeProjectIndex + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`,
-            text:
-              PROJECT_HOST_LINES[currentProject.id] ??
-              `${currentProject.title} — ${currentProject.description}`,
-          }
-        : SECTION_HOST_LINES[activeSection] ?? SECTION_HOST_LINES.hero
+      : finaleNarration
+        ? finaleNarration
+        : shocked
+          ? toothlessLines.shocked
+          : interactionQuip
+            ? { label: 'TOOTHLESS', text: interactionQuip }
+            : isSleepy
+              ? toothlessLines.sleepy
+              : welcomeBack
+                ? toothlessLines.welcomeBack
+                : activeSection === 'works'
+                  ? {
+                      label: `PROJECT ${String(activeProjectIndex + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`,
+                      text:
+                        toothlessLines.projects[currentProject.id] ??
+                        `${currentProject.title} — ${currentProject.description}`,
+                    }
+                  : toothlessLines.sections[activeSection] ?? toothlessLines.sections.hero
 
   const mood: RoboMood = boringMode
     ? 'grumpy'
-    : welcomeBack || isCenterStage || activeSection === 'finale'
-      ? 'excited'
-      : activeSection === 'hero' || activeSection === 'contact'
-        ? 'happy'
-        : 'explaining'
+    : isPeeking
+      ? 'curious'
+      : activeSection === 'finale' && finaleGameStatus === 'won'
+        ? 'surprised'
+        : activeSection === 'finale' && finaleGameStatus === 'lost'
+          ? 'amused'
+          : activeSection === 'finale' && finaleGameStatus === 'playing'
+            ? 'focused'
+            : shocked
+              ? 'surprised'
+              : interactionMood
+                ? interactionMood
+                : isSleepy
+                  ? 'sleepy'
+                  : isHovered
+                    ? 'curious'
+                    : welcomeBack || activeSection === 'finale' || activeSection === 'hackathons'
+                      ? 'proud'
+                      : activeSection === 'works'
+                        ? 'curious'
+                        : activeSection === 'stack' || activeSection === 'experience'
+                          ? 'focused'
+                          : 'happy'
 
   const [streamState, setStreamState] = useState<{ target: string; count: number }>({
     target: '',
@@ -222,20 +333,6 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
   const streamedText = allWords.slice(0, visibleWordCount).join(' ')
   const isStreaming = !shouldReduceMotion && visibleWordCount < allWords.length
 
-  const stateRef = useRef({
-    activeSection,
-    activeProjectIndex,
-    isDesktop: true,
-    hidden: false,
-    isCenterStage: false,
-    boringMode: false,
-    mood: 'happy' as RoboMood,
-    isStreaming: false,
-    mouseX: 0,
-    mouseY: 0,
-    hopImpulse: 0,
-  })
-
   useEffect(() => {
     const prevSec = stateRef.current.activeSection
     const prevProj = stateRef.current.activeProjectIndex
@@ -248,9 +345,10 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
     stateRef.current.hidden = hidden
     stateRef.current.isCenterStage = isCenterStage
     stateRef.current.boringMode = boringMode
+    stateRef.current.isPeeking = isPeeking
     stateRef.current.mood = mood
     stateRef.current.isStreaming = isStreaming
-  }, [activeSection, activeProjectIndex, hidden, isCenterStage, boringMode, mood, isStreaming])
+  }, [activeSection, activeProjectIndex, hidden, isCenterStage, boringMode, isPeeking, mood, isStreaming])
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)')
@@ -335,6 +433,9 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
     })
     const eyeMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color(theme.eye),
+    })
+    const glintMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
     })
     const accentMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color(theme.accent),
@@ -475,6 +576,36 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
     headMesh.scale.set(1.14, 0.94, 0.96)
     headGroup.add(headMesh)
 
+    // Sleek Night-Fury-inspired Articulated Ear-Fins
+    const createEarFin = (side: -1 | 1) => {
+      const finGroup = new THREE.Group()
+      finGroup.position.set(side * 0.36, 0.32, -0.06)
+
+      const finMesh = new THREE.Mesh(
+        new THREE.ConeGeometry(0.085, 0.32, 4),
+        trimMat,
+      )
+      finMesh.scale.set(0.55, 1, 1.15)
+      finMesh.position.set(side * 0.06, 0.12, 0)
+      finMesh.rotation.z = -side * 0.42
+      finMesh.rotation.x = -0.22
+      finGroup.add(finMesh)
+
+      const finTip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.026, 10, 10),
+        accentMat,
+      )
+      finTip.position.set(side * 0.12, 0.25, -0.03)
+      finGroup.add(finTip)
+
+      return finGroup
+    }
+
+    const leftFin = createEarFin(-1)
+    const rightFin = createEarFin(1)
+    headGroup.add(leftFin)
+    headGroup.add(rightFin)
+
     const visorMesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.43, 28, 24),
       visorMat,
@@ -491,7 +622,7 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
     visorRim.position.set(0, -0.02, 0.31)
     headGroup.add(visorRim)
 
-    // Eyes
+    // Eyes + Sharp Specular Catchlights
     const eyeGeo = new THREE.CapsuleGeometry(0.052, 0.068, 10, 16)
     const leftEye = new THREE.Mesh(eyeGeo, eyeMat)
     leftEye.position.set(-0.155, 0.01, 0.475)
@@ -501,7 +632,16 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
     rightEye.position.set(0.155, 0.01, 0.475)
     headGroup.add(rightEye)
 
-    // Expressive Eyebrows (tilt inward for grumpy, lift for excited/happy)
+    const glintGeo = new THREE.SphereGeometry(0.016, 8, 8)
+    const leftGlint = new THREE.Mesh(glintGeo, glintMat)
+    leftGlint.position.set(-0.135, 0.045, 0.525)
+    headGroup.add(leftGlint)
+
+    const rightGlint = new THREE.Mesh(glintGeo, glintMat)
+    rightGlint.position.set(0.175, 0.045, 0.525)
+    headGroup.add(rightGlint)
+
+    // Expressive Eyebrows
     const browGeo = new THREE.CapsuleGeometry(0.018, 0.095, 6, 10)
     const leftBrow = new THREE.Mesh(browGeo, accentMat)
     leftBrow.rotation.z = Math.PI / 2
@@ -513,24 +653,14 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
     rightBrow.position.set(0.155, 0.125, 0.465)
     headGroup.add(rightBrow)
 
-    // Expressive Mouth Arc (smiles upward, frowns downward in grumpy mode)
+    // Expressive Mouth Arc
     const mouthMesh = new THREE.Mesh(
       new THREE.TorusGeometry(0.075, 0.016, 10, 24, Math.PI),
       accentMat,
     )
     mouthMesh.position.set(0, -0.095, 0.475)
-    mouthMesh.rotation.z = Math.PI // Bottom-half U-smile by default
+    mouthMesh.rotation.z = Math.PI
     headGroup.add(mouthMesh)
-
-    // Cheek nodes
-    const cheekGeo = new THREE.SphereGeometry(0.024, 10, 10)
-    const leftCheek = new THREE.Mesh(cheekGeo, accentMat)
-    leftCheek.position.set(-0.27, -0.09, 0.41)
-    headGroup.add(leftCheek)
-
-    const rightCheek = new THREE.Mesh(cheekGeo, accentMat)
-    rightCheek.position.set(0.27, -0.09, 0.41)
-    headGroup.add(rightCheek)
 
     // Ear pods + audio rings
     const earGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.085, 22)
@@ -631,10 +761,12 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
       const elapsed = clock.getElapsedTime()
       const {
         activeSection: sec,
+        activeProjectIndex: projIdx,
         isDesktop: desktop,
         hidden: isHidden,
         isCenterStage: centerStage,
         boringMode: isBoring,
+        isPeeking: peekingNow,
         mood: currentMood,
         isStreaming: speaking,
         mouseX,
@@ -646,7 +778,7 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
         return
       }
 
-      const wp = getWaypoint(sec, desktop, centerStage, isBoring)
+      const wp = getWaypoint(sec, projIdx, desktop, centerStage, isBoring, peekingNow)
 
       const vFov = THREE.MathUtils.degToRad(camera.fov)
       const visibleHeight = 2 * Math.tan(vFov / 2) * camera.position.z
@@ -667,77 +799,156 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
         stateRef.current.hopImpulse - dt * 2.4,
       )
       const hopOffset =
-        Math.sin(stateRef.current.hopImpulse * Math.PI) * 0.22
+        Math.sin(stateRef.current.hopImpulse * Math.PI) * 0.24
+
+      // Spin impulse on click
+      stateRef.current.spinImpulse = THREE.MathUtils.lerp(
+        stateRef.current.spinImpulse,
+        0,
+        1 - Math.exp(-6.5 * dt),
+      )
 
       const vx = currentPos.x - prevX
       const speed = Math.abs(vx)
-      const hoverAmp = isBoring ? 0.04 : 0.11
-      const hoverY = Math.sin(elapsed * 2.2) * hoverAmp + hopOffset
+      const hoverAmp = isBoring ? 0.04 : currentMood === 'sleepy' ? 0.05 : 0.11
+      const driftX = isBoring || currentMood === 'sleepy' ? 0 : Math.sin(elapsed * 0.95) * 0.07
+      const hoverY = Math.sin(elapsed * (currentMood === 'sleepy' ? 1.1 : 2.2)) * hoverAmp + hopOffset
 
-      robot.position.set(currentPos.x, currentPos.y + hoverY, 0)
+      robot.position.set(currentPos.x + driftX, currentPos.y + hoverY, 0)
       robot.scale.setScalar(currentScale)
-      robot.rotation.y = currentYaw + (isBoring ? 0 : mouseX * 0.14)
-      robot.rotation.z = THREE.MathUtils.clamp(-vx * 0.9, -0.24, 0.24)
+      robot.rotation.y = currentYaw + (isBoring ? 0 : mouseX * 0.14) + stateRef.current.spinImpulse
+      const targetBodyTilt = peekingNow
+        ? 0.38
+        : THREE.MathUtils.clamp(-vx * 0.9, -0.24, 0.24)
+      robot.rotation.z = THREE.MathUtils.lerp(robot.rotation.z, targetBodyTilt, 0.12)
 
-      // Head cursor look-at (tilted down & unimpressed when grumpy)
-      const targetHeadYaw = isBoring ? 0.15 : mouseX * 0.36
-      const targetHeadPitch = isBoring ? 0.18 : -mouseY * 0.22
-      headGroup.rotation.y = THREE.MathUtils.lerp(
-        headGroup.rotation.y,
-        targetHeadYaw,
-        0.1,
-      )
-      headGroup.rotation.x = THREE.MathUtils.lerp(
-        headGroup.rotation.x,
-        targetHeadPitch,
-        0.1,
-      )
+      // Head cursor look-at & curious/peeking tilt
+      const targetHeadYaw = isBoring
+        ? 0.15
+        : currentMood === 'sleepy'
+          ? 0.05
+          : peekingNow
+            ? -0.22 + mouseX * 0.18
+            : mouseX * 0.36
+      const targetHeadPitch = isBoring ? 0.18 : currentMood === 'sleepy' ? 0.26 : -mouseY * 0.22
+      const targetHeadRoll = peekingNow ? 0.14 : currentMood === 'curious' ? 0.16 : 0
 
-      // Facial expressions: eyes, eyebrows & mouth
+      headGroup.rotation.y = THREE.MathUtils.lerp(headGroup.rotation.y, targetHeadYaw, 0.1)
+      headGroup.rotation.x = THREE.MathUtils.lerp(headGroup.rotation.x, targetHeadPitch, 0.1)
+      headGroup.rotation.z = THREE.MathUtils.lerp(headGroup.rotation.z, targetHeadRoll, 0.1)
+
+      // 8-Mood Facial Expression & Ear-Fin Choreography
       blinkTimer += dt
       const isBlinking = blinkTimer > 3.6 && blinkTimer < 3.74
       if (blinkTimer >= 3.74) blinkTimer = 0
 
-      let targetEyeScaleY = 1
-      let targetLeftBrowRot = Math.PI / 2
-      let targetRightBrowRot = Math.PI / 2
-      let targetBrowY = 0.125
+      let targetLeftEyeY: number
+      let targetRightEyeY: number
+      let targetLeftBrowRot: number
+      let targetRightBrowRot: number
+      let targetBrowY: number
       let targetMouthRot = Math.PI
       let targetMouthY = -0.095
+      let targetMouthScaleX = 1
       let targetMouthScaleY = 1
+      let targetFinTilt: number // 0 = alert, >0 = perked, <0 = drooped
 
-      if (currentMood === 'grumpy') {
-        targetEyeScaleY = 0.42
-        targetLeftBrowRot = Math.PI / 2 - 0.34
-        targetRightBrowRot = Math.PI / 2 + 0.34
-        targetBrowY = 0.09
-        targetMouthRot = 0 // Frown!
-        targetMouthY = -0.155
-        targetMouthScaleY = 0.85
-      } else if (currentMood === 'excited') {
-        targetEyeScaleY = 1.15
-        targetLeftBrowRot = Math.PI / 2 + 0.18
-        targetRightBrowRot = Math.PI / 2 - 0.18
-        targetBrowY = 0.155
-        targetMouthScaleY = 1.25
-      } else if (currentMood === 'happy') {
-        targetEyeScaleY = 1.05
-        targetLeftBrowRot = Math.PI / 2 + 0.1
-        targetRightBrowRot = Math.PI / 2 - 0.1
-        targetBrowY = 0.14
+      switch (currentMood) {
+        case 'grumpy':
+          targetLeftEyeY = 0.42
+          targetRightEyeY = 0.42
+          targetLeftBrowRot = Math.PI / 2 - 0.34
+          targetRightBrowRot = Math.PI / 2 + 0.34
+          targetBrowY = 0.09
+          targetMouthRot = 0
+          targetMouthY = -0.155
+          targetMouthScaleY = 0.85
+          targetFinTilt = -0.38
+          break
+        case 'sleepy':
+          targetLeftEyeY = 0.22
+          targetRightEyeY = 0.22
+          targetLeftBrowRot = Math.PI / 2 - 0.1
+          targetRightBrowRot = Math.PI / 2 + 0.1
+          targetBrowY = 0.095
+          targetMouthScaleX = 0.45
+          targetMouthScaleY = 0.45
+          targetFinTilt = -0.45
+          break
+        case 'curious':
+          targetLeftEyeY = 1.08
+          targetRightEyeY = 0.94
+          targetLeftBrowRot = Math.PI / 2 + 0.22
+          targetRightBrowRot = Math.PI / 2 - 0.04
+          targetBrowY = 0.145
+          targetMouthScaleX = 0.55
+          targetMouthScaleY = 0.7
+          targetFinTilt = 0.28
+          break
+        case 'proud':
+          targetLeftEyeY = 1.15
+          targetRightEyeY = 1.15
+          targetLeftBrowRot = Math.PI / 2 + 0.2
+          targetRightBrowRot = Math.PI / 2 - 0.2
+          targetBrowY = 0.155
+          targetMouthScaleY = 1.25
+          targetFinTilt = 0.34
+          break
+        case 'amused':
+          // Confident wink!
+          targetLeftEyeY = 1.1
+          targetRightEyeY = 0.16
+          targetLeftBrowRot = Math.PI / 2 + 0.18
+          targetRightBrowRot = Math.PI / 2 - 0.12
+          targetBrowY = 0.145
+          targetMouthScaleX = 1.15
+          targetMouthScaleY = 1.2
+          targetFinTilt = 0.26
+          break
+        case 'surprised':
+          targetLeftEyeY = 1.32
+          targetRightEyeY = 1.32
+          targetLeftBrowRot = Math.PI / 2 + 0.28
+          targetRightBrowRot = Math.PI / 2 - 0.28
+          targetBrowY = 0.17
+          targetMouthScaleX = 0.45
+          targetMouthScaleY = 1.35
+          targetFinTilt = 0.42
+          break
+        case 'focused':
+          targetLeftEyeY = 0.82
+          targetRightEyeY = 0.82
+          targetLeftBrowRot = Math.PI / 2 - 0.06
+          targetRightBrowRot = Math.PI / 2 + 0.06
+          targetBrowY = 0.115
+          targetMouthScaleX = 0.75
+          targetMouthScaleY = 0.65
+          targetFinTilt = 0.08
+          break
+        case 'happy':
+        default:
+          targetLeftEyeY = 1.05
+          targetRightEyeY = 1.05
+          targetLeftBrowRot = Math.PI / 2 + 0.1
+          targetRightBrowRot = Math.PI / 2 - 0.1
+          targetBrowY = 0.14
+          targetFinTilt = 0.15
+          break
       }
 
-      if (isBlinking) {
-        targetEyeScaleY = 0.1
+      if (isBlinking && currentMood !== 'sleepy' && currentMood !== 'amused' && currentMood !== 'surprised') {
+        targetLeftEyeY = 0.1
+        targetRightEyeY = 0.1
       }
 
-      // Subtle talking animation on mouth while streaming text
-      if (speaking && !isBoring) {
+      if (speaking && !isBoring && currentMood !== 'sleepy') {
         targetMouthScaleY += Math.abs(Math.sin(elapsed * 16)) * 0.55
       }
 
-      leftEye.scale.y = THREE.MathUtils.lerp(leftEye.scale.y, targetEyeScaleY, 0.3)
-      rightEye.scale.y = THREE.MathUtils.lerp(rightEye.scale.y, targetEyeScaleY, 0.3)
+      leftEye.scale.y = THREE.MathUtils.lerp(leftEye.scale.y, targetLeftEyeY, 0.3)
+      rightEye.scale.y = THREE.MathUtils.lerp(rightEye.scale.y, targetRightEyeY, 0.3)
+      leftGlint.visible = leftEye.scale.y > 0.35
+      rightGlint.visible = rightEye.scale.y > 0.35
 
       leftBrow.rotation.z = THREE.MathUtils.lerp(leftBrow.rotation.z, targetLeftBrowRot, 0.16)
       rightBrow.rotation.z = THREE.MathUtils.lerp(rightBrow.rotation.z, targetRightBrowRot, 0.16)
@@ -746,10 +957,15 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
 
       mouthMesh.rotation.z = THREE.MathUtils.lerp(mouthMesh.rotation.z, targetMouthRot, 0.18)
       mouthMesh.position.y = THREE.MathUtils.lerp(mouthMesh.position.y, targetMouthY, 0.18)
+      mouthMesh.scale.x = THREE.MathUtils.lerp(mouthMesh.scale.x, targetMouthScaleX, 0.2)
       mouthMesh.scale.y = THREE.MathUtils.lerp(mouthMesh.scale.y, targetMouthScaleY, 0.25)
 
+      // Ear-fins articulate smoothly
+      leftFin.rotation.z = THREE.MathUtils.lerp(leftFin.rotation.z, targetFinTilt, 0.14)
+      rightFin.rotation.z = THREE.MathUtils.lerp(rightFin.rotation.z, -targetFinTilt, 0.14)
+
       // Thruster rings & exhaust
-      const ringSpeed = isBoring ? 0.5 : 2.0
+      const ringSpeed = isBoring || currentMood === 'sleepy' ? 0.5 : 2.0
       innerRing.rotation.z += dt * ringSpeed
       outerRing.rotation.z -= dt * (ringSpeed * 0.65)
       outerRing.rotation.y = Math.sin(elapsed * 1.4) * 0.22
@@ -769,13 +985,28 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
       leftEarRing.scale.setScalar(earPulse)
       rightEarRing.scale.setScalar(earPulse)
 
-      // Arms: wave in Hero / Contact / Finale / Center-Stage, drooped when grumpy
+      // Arms
       const shouldWave =
         !isBoring &&
+        !peekingNow &&
+        currentMood !== 'sleepy' &&
         (centerStage || sec === 'hero' || sec === 'contact' || sec === 'finale')
-      if (isBoring) {
+      if (peekingNow) {
+        // Left hand reaches onto the sidebar edge as if gripping/touching it
+        leftArmGroup.rotation.z = THREE.MathUtils.lerp(leftArmGroup.rotation.z, 0.95, 0.14)
+        leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, -0.75, 0.14)
+        rightArmGroup.rotation.z = THREE.MathUtils.lerp(rightArmGroup.rotation.z, -0.42, 0.14)
+        rightArmGroup.rotation.x = THREE.MathUtils.lerp(rightArmGroup.rotation.x, -0.5, 0.14)
+      } else if (isBoring || currentMood === 'sleepy') {
         rightArmGroup.rotation.z = THREE.MathUtils.lerp(rightArmGroup.rotation.z, -0.18, 0.1)
         leftArmGroup.rotation.z = THREE.MathUtils.lerp(leftArmGroup.rotation.z, 0.18, 0.1)
+        leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, 0, 0.1)
+      } else if (currentMood === 'surprised') {
+        // Both arms raised in alarm!
+        rightArmGroup.rotation.z = THREE.MathUtils.lerp(rightArmGroup.rotation.z, 2.55, 0.22)
+        leftArmGroup.rotation.z = THREE.MathUtils.lerp(leftArmGroup.rotation.z, -2.55, 0.22)
+        rightArmGroup.rotation.x = THREE.MathUtils.lerp(rightArmGroup.rotation.x, -0.35, 0.2)
+        leftArmGroup.rotation.x = THREE.MathUtils.lerp(leftArmGroup.rotation.x, -0.35, 0.2)
       } else if (shouldWave) {
         rightArmGroup.rotation.z = THREE.MathUtils.lerp(
           rightArmGroup.rotation.z,
@@ -784,6 +1015,7 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
         )
         rightArmGroup.rotation.x = THREE.MathUtils.lerp(rightArmGroup.rotation.x, -0.25, 0.1)
         leftArmGroup.rotation.z = -0.18 - Math.sin(elapsed * 2.2) * 0.06
+        leftArmGroup.rotation.x = -Math.min(speed * 4, 0.35)
       } else {
         rightArmGroup.rotation.z = THREE.MathUtils.lerp(
           rightArmGroup.rotation.z,
@@ -796,16 +1028,30 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
           0.1,
         )
         leftArmGroup.rotation.z = -0.18 - Math.sin(elapsed * 2.2) * 0.06
+        leftArmGroup.rotation.x = -Math.min(speed * 4, 0.35)
       }
-      leftArmGroup.rotation.x = -Math.min(speed * 4, 0.35)
 
       renderer.render(scene, camera)
 
-      // Position floating speech bubble
+      // Project 3D position for speech bubble & clickable hit-target
+      projVec.set(currentPos.x + driftX, currentPos.y + hoverY + 0.1 * currentScale, 0)
+      projVec.project(camera)
+
+      const centerSx = (projVec.x * 0.5 + 0.5) * window.innerWidth
+      const centerSy = (-projVec.y * 0.5 + 0.5) * window.innerHeight
+
+      const hitEl = hitTargetRef.current
+      if (hitEl) {
+        const hitSize = Math.round(136 * currentScale)
+        hitEl.style.width = `${hitSize}px`
+        hitEl.style.height = `${Math.round(hitSize * 1.35)}px`
+        hitEl.style.transform = `translate3d(${Math.round(centerSx - hitSize / 2)}px, ${Math.round(centerSy - hitSize * 0.68)}px, 0)`
+      }
+
       const bubble = bubbleRef.current
       if (bubble) {
         projVec.set(
-          currentPos.x,
+          currentPos.x + driftX,
           currentPos.y + hoverY + 0.65 * currentScale,
           0,
         )
@@ -816,18 +1062,15 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
         const bw = bubble.offsetWidth || 300
         const bh = bubble.offsetHeight || 120
 
-        const isFinale = !isBoring && sec === 'finale'
-        const placeLeft = sx > window.innerWidth * 0.55
-        const rawX =
-          centerStage || isFinale
-            ? sx - bw / 2
-            : placeLeft
-              ? sx - bw - 78 * currentScale
-              : sx + 78 * currentScale
-        const rawY =
-          centerStage || isFinale
-            ? sy + 122 * currentScale
-            : sy - bh * 0.35
+        const placeLeft = peekingNow || sx > window.innerWidth * 0.55
+        const rawX = centerStage
+          ? sx - bw / 2
+          : placeLeft
+            ? sx - bw - (peekingNow ? 112 : 78) * currentScale
+            : sx + 78 * currentScale
+        const rawY = centerStage
+          ? sy + 122 * currentScale
+          : sy - bh * 0.35
 
         const clampedX = Math.min(
           Math.max(rawX, 14),
@@ -847,6 +1090,7 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
     return () => {
       window.cancelAnimationFrame(rafId)
       window.removeEventListener('resize', handleResize)
+      window.clearTimeout(quipTimerRef.current)
       themeObserver.disconnect()
       renderer.dispose()
       if (renderer.domElement.parentNode === container) {
@@ -872,13 +1116,25 @@ export const RoboCompanion: React.FC<RoboCompanionProps> = ({
     <>
       <div
         ref={mountRef}
-        className="robo-canvas-wrap no-print"
+        className={`robo-canvas-wrap no-print ${isPeeking ? 'is-peeking' : ''}`}
         aria-hidden="true"
       />
 
+      {!boringMode && !isPeeking && (
+        <button
+          ref={hitTargetRef}
+          type="button"
+          className="robo-hit-target no-print"
+          aria-label="Interact with Toothless"
+          onClick={handleToothlessClick}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        />
+      )}
+
       <div
         ref={bubbleRef}
-        className="robo-bubble no-print"
+        className={`robo-bubble no-print ${isPeeking ? 'is-peeking' : ''}`}
         style={{ top: 0, left: 0 }}
         role="status"
         aria-live="polite"

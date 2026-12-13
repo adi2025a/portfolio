@@ -6,9 +6,10 @@ import { ScrollWipeGallery, type PortfolioProject } from './components/ScrollWip
 import { ProjectDrawer } from './components/ProjectDrawer'
 import { ExperienceSection } from './components/ExperienceSection'
 import { TrajectorySection } from './components/TrajectorySection'
+import { CertificationsSection } from './components/CertificationsSection'
 import { StackSection } from './components/StackSection'
 import { ContactSection } from './components/ContactSection'
-import { FinaleSection } from './components/FinaleSection'
+import { FinaleSection, type FinaleGameStatus } from './components/FinaleSection'
 import { ResumePage } from './components/ResumePage'
 import { RoboCompanion } from './components/RoboCompanion'
 
@@ -17,6 +18,8 @@ export const App: React.FC = () => {
   const [activeProjectIndex, setActiveProjectIndex] = useState<number>(0)
   const [currentView, setCurrentView] = useState<'home' | 'resume'>('home')
   const [boringMode, setBoringMode] = useState<boolean>(false)
+  const [shutUpHovered, setShutUpHovered] = useState<boolean>(false)
+  const [finaleGameStatus, setFinaleGameStatus] = useState<FinaleGameStatus>('idle')
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null)
 
   useEffect(() => {
@@ -53,11 +56,11 @@ export const App: React.FC = () => {
 
     const sectionIds = [
       'hero',
-      'works',
-      'works-index',
       'experience',
+      'works',
       'hackathons',
       'trajectory',
+      'certifications',
       'stack',
       'contact',
       'finale',
@@ -84,6 +87,7 @@ export const App: React.FC = () => {
   }, [currentView])
 
   const handleShutUpRobot = () => {
+    setShutUpHovered(false)
     setBoringMode(true)
     window.location.hash = '#/resume'
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -106,16 +110,20 @@ export const App: React.FC = () => {
           <div id="top" />
           <Navbar activeSection={activeSection} />
           <main id="main-content">
-            <Hero onShutUpRobot={handleShutUpRobot} />
+            <Hero
+              onShutUpRobot={handleShutUpRobot}
+              onShutUpHover={setShutUpHovered}
+            />
+            <ExperienceSection />
             <ScrollWipeGallery
               onSelectProject={setSelectedProject}
               onActiveProjectChange={setActiveProjectIndex}
             />
-            <ExperienceSection />
             <TrajectorySection />
+            <CertificationsSection />
             <StackSection />
             <ContactSection />
-            <FinaleSection />
+            <FinaleSection onGameStatusChange={setFinaleGameStatus} />
           </main>
           <ProjectDrawer
             project={selectedProject}
@@ -129,6 +137,9 @@ export const App: React.FC = () => {
           activeSection={activeSection}
           activeProjectIndex={activeProjectIndex}
           boringMode={boringMode}
+          shocked={shutUpHovered}
+          peekingProject={selectedProject?.title ?? null}
+          finaleGameStatus={finaleGameStatus}
           onReturnToInteresting={handleBackToHome}
         />
       )}

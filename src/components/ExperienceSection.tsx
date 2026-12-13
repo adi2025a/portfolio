@@ -29,7 +29,7 @@ export const ExperienceSection: React.FC = () => {
           <div className="ed-grid">
             <div className="ed-sticky-col">
               <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
-                02 / EXPERIENCE
+                01 / EXPERIENCE
               </span>
               <h2
                 style={{

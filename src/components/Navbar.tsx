@@ -7,8 +7,9 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'works', label: 'Works' },
   { id: 'experience', label: 'Experience' },
+  { id: 'works', label: 'Works' },
+  { id: 'trajectory', label: 'Trajectory' },
   { id: 'stack', label: 'Stack' },
   { id: 'contact', label: 'Contact' },
 ]

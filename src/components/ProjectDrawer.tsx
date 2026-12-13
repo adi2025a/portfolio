@@ -22,14 +22,18 @@ export const ProjectDrawer: React.FC<ProjectDrawerProps> = ({ project, onClose }
   const hasLiveDemo = project.demo && project.demo !== '#' && project.demo !== project.github
 
   return (
-    <div
-      className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${project.title} case study`}
-      onClick={onClose}
-    >
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+    <>
+      <div
+        className="modal-backdrop"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div
+        className="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${project.title} case study`}
+      >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--hairline)', paddingBottom: 16 }}>
           <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
             CASE STUDY — {project.id.toUpperCase()}
@@ -110,6 +114,6 @@ export const ProjectDrawer: React.FC<ProjectDrawerProps> = ({ project, onClose }
           )}
         </div>
       </div>
-    </div>
+    </>
   )
 }

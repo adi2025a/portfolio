@@ -1,173 +1,265 @@
-import React, { useRef } from 'react'
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
-import { certifications, timeline } from '../data'
-
-const EASE_EDITORIAL = [0.16, 1, 0.3, 1] as const
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { timeline } from '../data'
 
 export const TrajectorySection: React.FC = () => {
   const trackRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef<(HTMLElement | null)[]>([])
+  const [activeIndex, setActiveIndex] = useState(0)
   const shouldReduceMotion = useReducedMotion() ?? false
 
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ['start 75%', 'end 65%'],
-  })
+  const updateCurve = useCallback(() => {
+    const track = trackRef.current
+    if (!track) return
 
-  const beamScale = useTransform(scrollYProgress, [0, 1], [0, 1])
+    const trackRect = track.getBoundingClientRect()
+    const centerX = trackRect.left + trackRect.width / 2
+
+    let closestIdx = 0
+    let closestDist = Infinity
+
+    cardRefs.current.forEach((card, idx) => {
+      if (!card) return
+      const rect = card.getBoundingClientRect()
+      const cardCenter = rect.left + rect.width / 2
+      const dist = cardCenter - centerX
+      const absDist = Math.abs(dist)
+
+      if (absDist < closestDist) {
+        closestDist = absDist
+        closestIdx = idx
+      }
+
+      if (shouldReduceMotion) {
+        card.style.transform = 'none'
+        card.style.opacity = '1'
+        return
+      }
+
+      const norm = Math.max(-1.6, Math.min(1.6, dist / (rect.width * 0.95)))
+      const absNorm = Math.abs(norm)
+
+      const rotateY = norm * -24
+      const translateZ = -absNorm * 140
+      const translateY = Math.pow(absNorm, 1.5) * 28
+      const scale = Math.max(0.78, 1 - absNorm * 0.13)
+      const opacity = Math.max(0.35, 1 - absNorm * 0.42)
+
+      card.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, ${translateZ.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg) scale(${scale.toFixed(3)})`
+      card.style.opacity = opacity.toFixed(3)
+    })
+
+    setActiveIndex(closestIdx)
+  }, [shouldReduceMotion])
+
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+
+    let rafId = 0
+    const onScroll = () => {
+      if (rafId) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        updateCurve()
+      })
+    }
+
+    updateCurve()
+    track.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', updateCurve)
+
+    return () => {
+      track.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', updateCurve)
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
+  }, [updateCurve])
+
+  const scrollToPhase = useCallback(
+    (index: number) => {
+      const track = trackRef.current
+      const clamped = Math.max(0, Math.min(timeline.length - 1, index))
+      const card = cardRefs.current[clamped]
+      if (!track || !card) return
+
+      const targetLeft =
+        card.offsetLeft - (track.clientWidth - card.clientWidth) / 2
+      track.scrollTo({
+        left: targetLeft,
+        behavior: shouldReduceMotion ? 'auto' : 'smooth',
+      })
+    },
+    [shouldReduceMotion],
+  )
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      const track = trackRef.current
+      if (!track) return
+      const rect = track.getBoundingClientRect()
+      const inView =
+        rect.top < window.innerHeight * 0.75 &&
+        rect.bottom > window.innerHeight * 0.25
+      if (!inView) return
+
+      e.preventDefault()
+      scrollToPhase(e.key === 'ArrowRight' ? activeIndex + 1 : activeIndex - 1)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeIndex, scrollToPhase])
 
   return (
     <section id="trajectory" className="ed-section">
       <div className="ed-container">
-        <div className="ed-grid">
-          <div className="ed-sticky-col">
+        <div className="works-header" style={{ marginBottom: 'clamp(20px, 3vw, 36px)' }}>
+          <div>
             <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
-              02.C / TRAJECTORY
+              03 / TRAJECTORY
             </span>
             <h2
               style={{
-                fontSize: 'clamp(28px, 3.5vw, 44px)',
+                fontSize: 'clamp(28px, 3.8vw, 48px)',
                 fontWeight: 800,
-                letterSpacing: '-0.02em',
-                marginTop: 12,
+                letterSpacing: '-0.025em',
+                marginTop: 10,
                 textTransform: 'uppercase',
-                lineHeight: 1,
+                lineHeight: 0.98,
               }}
             >
-              2023 — Present
+              The Learning Curve
             </h2>
-            <p
-              style={{
-                fontSize: 14,
-                color: 'var(--ink-secondary)',
-                marginTop: 14,
-                lineHeight: 1.6,
-              }}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => scrollToPhase(activeIndex - 1)}
+              disabled={activeIndex === 0}
+              aria-label="Previous milestone"
+              className="journey-arrow-btn"
             >
-              From Python fundamentals and 150+ algorithmic problems to deep learning, RAG security, and production AI systems.
-            </p>
+              <ArrowLeft size={14} />
+            </button>
+
+            {timeline.map((step, idx) => (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => scrollToPhase(idx)}
+                className="ed-micro"
+                style={{
+                  padding: '6px 10px',
+                  border: '1px solid',
+                  borderColor:
+                    idx === activeIndex ? 'var(--robo-accent)' : 'var(--hairline)',
+                  color:
+                    idx === activeIndex ? 'var(--robo-accent)' : 'var(--ink-muted)',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                {step.year}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => scrollToPhase(activeIndex + 1)}
+              disabled={activeIndex === timeline.length - 1}
+              aria-label="Next milestone"
+              className="journey-arrow-btn"
+            >
+              <ArrowRight size={14} />
+            </button>
           </div>
+        </div>
+      </div>
 
-          <div>
-            {/* Scroll-linked Journey Spine */}
-            <div ref={trackRef} className="journey-timeline">
-              <div className="journey-rail" aria-hidden="true">
-                <motion.div
-                  className="journey-beam"
-                  style={{
-                    scaleY: shouldReduceMotion ? 1 : beamScale,
-                  }}
-                />
-              </div>
+      {/* 3D Horizontal Curved Scroll-Snap Stage */}
+      <div className="journey-3d-stage">
+        <svg
+          className="journey-arc-svg"
+          viewBox="0 0 1200 180"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M 0 150 Q 600 10 1200 150"
+            fill="none"
+            stroke="rgba(125, 211, 252, 0.22)"
+            strokeWidth="1.5"
+            strokeDasharray="4 6"
+          />
+        </svg>
 
-              <div className="journey-list">
-                {timeline.map((step, index) => (
-                  <motion.article
-                    key={step.id}
-                    className="journey-card"
-                    initial={
-                      shouldReduceMotion
-                        ? undefined
-                        : { opacity: 0, x: 24 }
-                    }
-                    whileInView={
-                      shouldReduceMotion
-                        ? undefined
-                        : { opacity: 1, x: 0 }
-                    }
-                    viewport={{ once: true, amount: 0.35 }}
-                    transition={{
-                      duration: 0.55,
-                      delay: index * 0.06,
-                      ease: EASE_EDITORIAL,
+        <div
+          ref={trackRef}
+          className="journey-h-track"
+          role="region"
+          aria-label="The Learning Curve Milestones"
+        >
+          {timeline.map((step, index) => {
+            const isActive = index === activeIndex
+            return (
+              <article
+                key={step.id}
+                ref={(el) => {
+                  cardRefs.current[index] = el
+                }}
+                onClick={() => scrollToPhase(index)}
+                className={`journey-h-card ${isActive ? 'is-active' : ''}`}
+              >
+                <div className="journey-card-top">
+                  <span
+                    className="ed-micro"
+                    style={{
+                      color: isActive ? 'var(--robo-accent)' : 'var(--ink-muted)',
                     }}
                   >
-                    <span className="journey-node" aria-hidden="true">
-                      <span className="journey-node-core" />
+                    PHASE {String(index + 1).padStart(2, '0')} / {String(timeline.length).padStart(2, '0')}
+                  </span>
+                  <span className="journey-year">{step.year}</span>
+                </div>
+
+                <h3 className="journey-title">{step.title}</h3>
+
+                <p className="journey-desc">{step.description}</p>
+
+                <div className="tag-row" style={{ marginTop: 'auto', paddingTop: 18 }}>
+                  {step.topics.map((topic) => (
+                    <span key={topic} className="ed-tag">
+                      {topic}
                     </span>
+                  ))}
+                </div>
+              </article>
+            )
+          })}
+        </div>
 
-                    <div className="journey-card-top">
-                      <span className="ed-micro" style={{ color: 'var(--robo-accent)' }}>
-                        PHASE {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="journey-year">{step.year}</span>
-                    </div>
-
-                    <h3 className="journey-title">{step.title}</h3>
-
-                    <p className="journey-desc">{step.description}</p>
-
-                    <div className="tag-row" style={{ marginTop: 14 }}>
-                      {step.topics.map((topic) => (
-                        <span key={topic} className="ed-tag">
-                          {topic}
-                        </span>
-                      ))}
-                    </div>
-                  </motion.article>
-                ))}
-              </div>
-            </div>
-
-            {/* Certifications */}
-            <div style={{ marginTop: 56 }}>
-              <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
-                CREDENTIALS &amp; CERTIFICATIONS
-              </span>
-              <div className="cert-grid" style={{ marginTop: 16 }}>
-                {certifications.map((cert, idx) => (
-                  <motion.a
-                    key={cert.id}
-                    href={cert.certificateUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="cert-card"
-                    initial={
-                      shouldReduceMotion
-                        ? undefined
-                        : { opacity: 0, y: 16 }
-                    }
-                    whileInView={
-                      shouldReduceMotion
-                        ? undefined
-                        : { opacity: 1, y: 0 }
-                    }
-                    viewport={{ once: true, amount: 0.3 }}
-                    transition={{
-                      duration: 0.45,
-                      delay: idx * 0.08,
-                      ease: EASE_EDITORIAL,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
-                        {cert.platform.toUpperCase()}
-                      </span>
-                      <ArrowUpRight size={16} style={{ opacity: 0.7 }} />
-                    </div>
-                    <h4 style={{ fontSize: 19, fontWeight: 700, marginTop: 10 }}>
-                      {cert.title}
-                    </h4>
-                    <p style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 4 }}>
-                      Instructor: {cert.instructor}
-                    </p>
-                    <div className="tag-row" style={{ marginTop: 14 }}>
-                      {cert.topics.map((topic) => (
-                        <span key={topic} className="ed-tag">
-                          {topic}
-                        </span>
-                      ))}
-                    </div>
-                  </motion.a>
-                ))}
-              </div>
-            </div>
-          </div>
+        <div
+          className="ed-container"
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            marginTop: 8,
+          }}
+        >
+          <span
+            className="ed-micro"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              color: 'var(--ink-muted)',
+            }}
+          >
+            Swipe right or use arrows to explore <ArrowRight size={12} />
+          </span>
         </div>
       </div>
     </section>

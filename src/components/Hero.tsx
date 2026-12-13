@@ -4,9 +4,10 @@ import { profile } from '../data'
 
 interface HeroProps {
   onShutUpRobot?: () => void
+  onShutUpHover?: (hovered: boolean) => void
 }
 
-export const Hero: React.FC<HeroProps> = ({ onShutUpRobot }) => {
+export const Hero: React.FC<HeroProps> = ({ onShutUpRobot, onShutUpHover }) => {
   const scrollToWorks = () => {
     const el = document.getElementById('works')
     if (el) el.scrollIntoView({ behavior: 'smooth' })
@@ -70,6 +71,8 @@ export const Hero: React.FC<HeroProps> = ({ onShutUpRobot }) => {
               <button
                 type="button"
                 onClick={onShutUpRobot}
+                onMouseEnter={() => onShutUpHover?.(true)}
+                onMouseLeave={() => onShutUpHover?.(false)}
                 className="ed-btn ed-hero-shutup-btn"
                 title="Switch to the plain resume view"
               >
