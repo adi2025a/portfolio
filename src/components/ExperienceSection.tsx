@@ -1,113 +1,223 @@
-import React from 'react';
-import { experience } from '../data';
-import { DynamicIcon } from './DynamicIcon';
-import { ExternalLink, Calendar, MapPin, Check } from 'lucide-react';
+import React, { useRef } from 'react'
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion'
+import { ArrowUpRight } from 'lucide-react'
+import { experience, hackathons } from '../data'
+
+const EASE_EDITORIAL = [0.16, 1, 0.3, 1] as const
 
 export const ExperienceSection: React.FC = () => {
+  const expTrackRef = useRef<HTMLDivElement>(null)
+  const shouldReduceMotion = useReducedMotion() ?? false
+
+  const { scrollYProgress } = useScroll({
+    target: expTrackRef,
+    offset: ['start 80%', 'end 60%'],
+  })
+
+  const beamScale = useTransform(scrollYProgress, [0, 1], [0, 1])
+
   return (
-    <section id="experience" className="section-block">
-      <div className="section-container">
-        {/* Section Header */}
-        <div className="section-header">
-          <div className="section-kicker">
-            <span className="kicker-index">03</span>
-            <span className="kicker-line" />
-            <span className="kicker-label">INDUSTRY TRACK RECORD</span>
-          </div>
-          <h2 className="section-heading">Work Experience</h2>
-          <p className="section-subheading">
-            Engineering production LLM pipelines, autonomous agents, and enterprise AI consulting.
-          </p>
-        </div>
+    <>
+      {/* 02 / Experience (Bottom-to-Top Journey: oldest at bottom -> latest at top) */}
+      <section id="experience" className="ed-section">
+        <div className="ed-container">
+          <div className="ed-grid">
+            <div className="ed-sticky-col">
+              <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
+                02 / EXPERIENCE
+              </span>
+              <h2
+                style={{
+                  fontSize: 'clamp(28px, 3.5vw, 44px)',
+                  fontWeight: 800,
+                  letterSpacing: '-0.02em',
+                  marginTop: 12,
+                  textTransform: 'uppercase',
+                  lineHeight: 1,
+                }}
+              >
+                Engineering Roles
+              </h2>
+              <p
+                style={{
+                  fontSize: 14,
+                  color: 'var(--ink-secondary)',
+                  marginTop: 14,
+                  lineHeight: 1.6,
+                }}
+              >
+                Designing production-ready RAG pipelines, conversational AI, and agentic workflows.
+              </p>
+            </div>
 
-        {/* Experience Timeline Stream */}
-        <div className="experience-stream">
-          {experience.map((exp) => {
-            const hasCompanyUrl = exp.companyUrl && exp.companyUrl !== '#';
+            <div ref={expTrackRef} className="journey-timeline">
+              <div className="journey-rail" aria-hidden="true">
+                <motion.div
+                  className="journey-beam journey-beam-up"
+                  style={{
+                    scaleY: shouldReduceMotion ? 1 : beamScale,
+                  }}
+                />
+              </div>
 
-            const isCurrent =
-              exp.endDate?.toLowerCase().trim() === 'present' ||
-              Boolean(exp.current && !/\d{4}/.test(exp.endDate ?? ''));
+              <div className="journey-list">
+                {experience.map((exp, index) => (
+                  <motion.article
+                    key={exp.id}
+                    className="journey-card"
+                    initial={
+                      shouldReduceMotion ? undefined : { opacity: 0, x: 24 }
+                    }
+                    whileInView={
+                      shouldReduceMotion ? undefined : { opacity: 1, x: 0 }
+                    }
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: index * 0.06,
+                      ease: EASE_EDITORIAL,
+                    }}
+                  >
+                    <span className="journey-node" aria-hidden="true">
+                      <span className="journey-node-core" />
+                    </span>
 
-            return (
-              <div key={exp.id} className="experience-card">
-                {/* Header row with role & status */}
-                <div className="experience-card-header">
-                  <div className="exp-role-meta">
-                    <div className="exp-icon-wrap">
-                      <DynamicIcon name={exp.icon} size={18} />
-                    </div>
-                    <div>
-                      <h3 className="exp-role-title">{exp.role}</h3>
-                      <div className="exp-company-row">
-                        {hasCompanyUrl ? (
+                    <div className="exp-header">
+                      <div>
+                        <h3 className="exp-role">{exp.role}</h3>
+                        <div className="exp-company">
                           <a
                             href={exp.companyUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="exp-company-link"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 4,
+                              textDecoration: 'underline',
+                              textUnderlineOffset: 4,
+                            }}
                           >
-                            <span>{exp.company}</span>
-                            <ExternalLink size={13} />
+                            {exp.company} <ArrowUpRight size={13} />
                           </a>
-                        ) : (
-                          <span className="exp-company-name">{exp.company}</span>
-                        )}
-                        <span className="exp-dot-separator">•</span>
-                        <span className="exp-location">
-                          <MapPin size={12} />
+                          {' · '}
                           {exp.location}
-                        </span>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-
-                  {/* Dates & Current Tag */}
-                  <div className="exp-date-meta">
-                    <div className="exp-date-range">
-                      <Calendar size={13} />
-                      <span>
-                        {exp.startDate} — {exp.endDate}
+                      <span
+                        className="ed-micro"
+                        style={{
+                          color: exp.current
+                            ? 'var(--robo-accent)'
+                            : 'var(--ink-muted)',
+                        }}
+                      >
+                        {exp.startDate} — {exp.endDate ?? 'PRESENT'}
                       </span>
                     </div>
-                    {isCurrent && (
-                      <span className="status-pill-active">PRESENT / ACTIVE</span>
-                    )}
-                  </div>
-                </div>
 
-                {/* Description */}
-                <p className="exp-description">{exp.description}</p>
+                    <p
+                      style={{
+                        fontSize: 15,
+                        color: 'var(--ink-secondary)',
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      {exp.description}
+                    </p>
 
-                {/* Achievements list */}
-                <div className="exp-achievements">
-                  <span className="exp-section-title">KEY IMPACT & DELIVERABLES</span>
-                  <ul className="exp-achievements-list">
-                    {exp.achievements.map((ach, achIdx) => (
-                      <li key={achIdx} className="exp-achievement-item">
-                        <Check size={14} className="achievement-check" />
-                        <span>{ach}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                    <ul className="exp-bullets">
+                      {exp.achievements.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
 
-                {/* Tech tags */}
-                <div className="exp-tech-row">
-                  <span className="tech-row-label">TECH STACK:</span>
-                  <div className="exp-tech-tags">
-                    {exp.tech.map((t, tIdx) => (
-                      <span key={tIdx} className="mono-pill">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                    <div className="tag-row">
+                      {exp.tech.map((t) => (
+                        <span key={t} className="ed-tag">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </motion.article>
+                ))}
               </div>
-            );
-          })}
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
-  );
-};
+      </section>
+
+      {/* 02.B / Hackathons & Recognition */}
+      <section id="hackathons" className="ed-section">
+        <div className="ed-container">
+          <div className="ed-grid">
+            <div className="ed-sticky-col">
+              <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
+                02.B / HACKATHONS
+              </span>
+              <h2
+                style={{
+                  fontSize: 'clamp(28px, 3.5vw, 44px)',
+                  fontWeight: 800,
+                  letterSpacing: '-0.02em',
+                  marginTop: 12,
+                  textTransform: 'uppercase',
+                  lineHeight: 1,
+                }}
+              >
+                Field Notes
+              </h2>
+              <p
+                style={{
+                  fontSize: 14,
+                  color: 'var(--ink-secondary)',
+                  marginTop: 14,
+                  lineHeight: 1.6,
+                }}
+              >
+                Rapid prototyping under pressure — Top 20 at HackRx 6.0 and Best Use of AI at QubitX 2025.
+              </p>
+            </div>
+
+            <div className="hack-grid">
+              {hackathons.map((hack) => (
+                <article key={hack.id} className="hack-card">
+                  <div className="hack-img-wrap">
+                    <img src={hack.image} alt={hack.title} className="hack-img" />
+                  </div>
+                  <div className="hack-body">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                      <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
+                        {hack.date}
+                      </span>
+                      <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
+                        {hack.role}
+                      </span>
+                    </div>
+                    <h3 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}>
+                      {hack.title}
+                    </h3>
+                    <p style={{ fontSize: 13, color: 'var(--ink-muted)' }}>{hack.host}</p>
+                    <p style={{ fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
+                      {hack.description}
+                    </p>
+                    <ul className="exp-bullets" style={{ marginTop: 4 }}>
+                      {hack.achievements.map((a) => (
+                        <li key={a}>{a}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}

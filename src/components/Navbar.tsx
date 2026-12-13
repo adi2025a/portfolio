@@ -1,137 +1,101 @@
-import React, { useState, useEffect } from 'react';
-import { profile } from '../data';
-import { Menu, X, FileText, ArrowUpRight } from 'lucide-react';
+import React, { useState } from 'react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { profile } from '../data'
 
 interface NavbarProps {
-  activeSection: string;
+  activeSection: string
 }
 
+const NAV_ITEMS = [
+  { id: 'works', label: 'Works' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'stack', label: 'Stack' },
+  { id: 'contact', label: 'Contact' },
+]
+
 export const Navbar: React.FC<NavbarProps> = ({ activeSection }) => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false)
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navLinks = [
-    { label: 'About', href: '#about' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Experience', href: '#experience' },
-    { label: 'Hackathons', href: '#hackathons' },
-    { label: 'Skills', href: '#skills' },
-    { label: 'Timeline', href: '#timeline' },
-    { label: 'Certifications', href: '#certifications' },
-    { label: 'Contact', href: '#contact' },
-  ];
+  const scrollTo = (id: string) => {
+    setMenuOpen(false)
+    const el = document.getElementById(id)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
 
   return (
-    <header className={`navbar-header ${isScrolled ? 'scrolled' : ''}`}>
-      <div className="navbar-container">
-        {/* Brand / Logo */}
-        <a href="#top" className="navbar-brand">
-          <span className="brand-dot" />
-          <span className="brand-text">{profile.name}</span>
-          <span className="brand-sub">/ portfolio</span>
+    <>
+      <header className="ed-nav no-print">
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault()
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+          className="ed-nav-brand"
+        >
+          <span className="ed-label">{profile.name}</span>
+          <span className="ed-micro" style={{ opacity: 0.65 }}>
+            GenAI &amp; ML Engineer
+          </span>
         </a>
 
-        {/* Desktop Nav Links */}
-        <nav className="navbar-desktop-nav" aria-label="Main Navigation">
-          {navLinks.map((link) => {
-            const sectionId = link.href.replace('#', '');
-            const isActive = activeSection === sectionId;
-            return (
-              <a
-                key={link.href}
-                href={link.href}
-                className={`nav-link ${isActive ? 'active' : ''}`}
-              >
-                {link.label}
-              </a>
-            );
-          })}
+        <nav aria-label="Primary navigation" className="ed-nav-links">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollTo(item.id)}
+              className={`ed-nav-link ${activeSection === item.id ? 'is-active' : ''}`}
+            >
+              {item.label}
+            </button>
+          ))}
+          <a href="#/resume" className="ed-nav-link" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            Resume <ArrowUpRight size={12} />
+          </a>
         </nav>
 
-        {/* Actions */}
-        <div className="navbar-actions">
-          {profile.resumeUrl && (
-            <a
-              href={profile.resumeUrl}
-              target={profile.resumeUrl.startsWith('http') ? '_blank' : undefined}
-              rel={profile.resumeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-              className="navbar-resume-btn"
-              title="View Resume"
+        <button
+          type="button"
+          className="ed-nav-menu-btn"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          {menuOpen ? <X size={18} /> : <Menu size={18} />}
+          <span>{menuOpen ? 'Close' : 'Menu'}</span>
+        </button>
+      </header>
+
+      {menuOpen && (
+        <div className="ed-mobile-drawer no-print" role="dialog" aria-label="Mobile navigation">
+          {NAV_ITEMS.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollTo(item.id)}
+              className="ed-mobile-link"
+              style={{ textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}
             >
-              <FileText size={14} />
-              <span>Resume</span>
-              <ArrowUpRight size={13} className="resume-arrow-icon" />
-            </a>
-          )}
-
-          {/* Mobile Menu Toggle Button */}
-          <button
-            type="button"
-            className="mobile-menu-toggle"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
-            aria-expanded={mobileMenuOpen}
+              <span>{item.label}</span>
+              <span className="ed-micro" style={{ opacity: 0.45 }}>
+                0{idx + 1}
+              </span>
+            </button>
+          ))}
+          <a
+            href="#/resume"
+            onClick={() => setMenuOpen(false)}
+            className="ed-mobile-link"
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}
           >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Nav Overlay */}
-      {mobileMenuOpen && (
-        <div className="mobile-nav-drawer" role="dialog" aria-modal="true">
-          <div className="mobile-nav-inner">
-            <div className="mobile-nav-header">
-              <span className="mono-subtext">NAVIGATION</span>
-              <button
-                type="button"
-                className="mobile-close-btn"
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close menu"
-              >
-                <X size={20} />
-              </button>
-            </div>
-            <ul className="mobile-nav-list">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    className="mobile-nav-item"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <span>{link.label}</span>
-                    <ArrowUpRight size={16} className="mobile-nav-arrow" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            {profile.resumeUrl && (
-              <div className="mobile-resume-wrap">
-                <a
-                  href={profile.resumeUrl}
-                  target={profile.resumeUrl.startsWith('http') ? '_blank' : undefined}
-                  rel={profile.resumeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="btn btn-primary full-width"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <FileText size={16} />
-                  <span>View Resume</span>
-                  <ArrowUpRight size={16} />
-                </a>
-              </div>
-            )}
-          </div>
+            <span>Resume</span>
+            <ArrowUpRight size={24} />
+          </a>
         </div>
       )}
-    </header>
-  );
-};
+    </>
+  )
+}

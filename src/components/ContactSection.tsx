@@ -1,135 +1,78 @@
-import React, { useState } from 'react';
-import { profile, socialLinks } from '../data';
-import { DynamicIcon } from './DynamicIcon';
-import { Mail, Copy, Check, ArrowUpRight, FileText, MapPin } from 'lucide-react';
+import React, { useState } from 'react'
+import { ArrowUpRight, Check, Copy } from 'lucide-react'
+import { profile, socialLinks } from '../data'
 
 export const ContactSection: React.FC = () => {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false)
+  const emailItem = socialLinks.find((s) => s.icon === 'mail')
+  const email = emailItem?.url ?? 'aadityasinghas13@gmail.com'
 
-  const emailObj = socialLinks.find(
-    (s) => s.icon === 'mail' || s.label.toLowerCase() === 'email'
-  );
-  const email = emailObj ? emailObj.url.replace(/^mailto:/, '') : '';
-
-  const handleCopyEmail = () => {
-    if (!email) return;
-    navigator.clipboard.writeText(email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2400);
-  };
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      window.location.href = `mailto:${email}`
+    }
+  }
 
   return (
-    <section id="contact" className="section-block">
-      <div className="section-container">
-        {/* Section Header */}
-        <div className="section-header">
-          <div className="section-kicker">
-            <span className="kicker-index">08</span>
-            <span className="kicker-line" />
-            <span className="kicker-label">DIRECT INQUIRIES</span>
-          </div>
-          <h2 className="section-heading">Get in Touch</h2>
-          <p className="section-subheading">
-            Whether you have an open AI/ML role, an engineering challenge, or a collaborative research project.
-          </p>
-        </div>
+    <section id="contact" className="ed-section" style={{ paddingBottom: 'clamp(48px, 6vw, 80px)' }}>
+      <div className="ed-container">
+        <span className="ed-micro" style={{ color: 'var(--ink-muted)', display: 'block', marginBottom: 20 }}>
+          04 / INQUIRE
+        </span>
 
-        {/* Contact Banner & Social Matrix */}
-        <div className="contact-card">
-          <div className="contact-main">
-            <span className="mono-subtext">// SECURE COMM CHANNEL</span>
-            <h3 className="contact-title">Let’s build something remarkable together.</h3>
-            <p className="contact-desc">
-              Currently open to full-time AI/ML engineering roles, contract implementations, and high-impact research.
-            </p>
+        <h2 className="contact-cta">
+          Let&apos;s Build
+          <br />
+          Intelligent Systems
+        </h2>
 
-            {email && (
-              <div className="contact-email-bar">
-                <div className="email-display">
-                  <Mail size={18} className="email-icon" />
-                  <span className="email-text">{email}</span>
-                </div>
-                <div className="email-buttons">
-                  <button
-                    type="button"
-                    className="btn btn-copy"
-                    onClick={handleCopyEmail}
-                    title="Copy email to clipboard"
-                    aria-label="Copy email address"
-                  >
-                    {copied ? (
-                      <>
-                        <Check size={15} />
-                        <span>Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={15} />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
-
-                  <a
-                    href={`mailto:${email}`}
-                    className="btn btn-primary"
-                    title="Send Email"
-                  >
-                    <span>Send Email</span>
-                    <ArrowUpRight size={15} />
-                  </a>
-                </div>
-              </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', marginBottom: 64 }}>
+          <a href={`mailto:${email}`} className="ed-btn ed-btn-primary">
+            {email} <ArrowUpRight size={14} />
+          </a>
+          <button type="button" onClick={copyEmail} className="ed-btn">
+            {copied ? (
+              <>
+                <Check size={14} /> Copied
+              </>
+            ) : (
+              <>
+                <Copy size={14} /> Copy Email
+              </>
             )}
-
-            {/* Location & Resume quick bar */}
-            <div className="contact-location-bar">
-              <div className="contact-loc-pill">
-                <MapPin size={13} />
-                <span>Based in {profile.location} • Available Globally (Remote / Relocation)</span>
-              </div>
-              {profile.resumeUrl && (
-                <a
-                  href={profile.resumeUrl}
-                  target={profile.resumeUrl.startsWith('http') ? '_blank' : undefined}
-                  rel={profile.resumeUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="contact-resume-link"
-                >
-                  <FileText size={14} />
-                  <span>Verified Resume</span>
-                  <ArrowUpRight size={13} />
-                </a>
-              )}
-            </div>
-          </div>
-
-          {/* Social Links Cards */}
-          <div className="contact-social-grid">
-            {socialLinks.map((item, idx) => {
-              const isEmail = item.icon === 'mail' || item.label.toLowerCase() === 'email';
-              const href = isEmail && !item.url.startsWith('mailto:') ? `mailto:${item.url}` : item.url;
-              return (
-                <a
-                  key={idx}
-                  href={href}
-                  target={isEmail ? undefined : '_blank'}
-                  rel={isEmail ? undefined : 'noopener noreferrer'}
-                  className="social-card-item"
-                >
-                  <div className="social-card-icon">
-                    <DynamicIcon name={item.icon} size={20} />
-                  </div>
-                  <div className="social-card-info">
-                    <span className="social-card-label">{item.label}</span>
-                    <span className="social-card-action">Connect</span>
-                  </div>
-                  <ArrowUpRight size={16} className="social-card-arrow" />
-                </a>
-              );
-            })}
-          </div>
+          </button>
+          <a href="#/resume" className="ed-btn">
+            View Resume <ArrowUpRight size={14} />
+          </a>
         </div>
+
+        <footer className="ed-footer">
+          <span className="ed-micro" style={{ color: 'var(--ink-muted)' }}>
+            © {new Date().getFullYear()} {profile.name.toUpperCase()} — {profile.location.toUpperCase()}
+          </span>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+            {socialLinks
+              .filter((s) => s.icon !== 'mail')
+              .map((link) => (
+                <a
+                  key={link.label}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ed-micro"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--ink-secondary)' }}
+                >
+                  {link.label} <ArrowUpRight size={12} />
+                </a>
+              ))}
+          </div>
+        </footer>
       </div>
     </section>
-  );
-};
+  )
+}

@@ -9,7 +9,7 @@ export const profile = {
     name: "Aditya Singh",
     title: "GenAI Engineer | Machine Learning Engineer",
     summary:
-        "Passionate AI Engineer focused on Generative AI, Retrieval-Augmented Generation (RAG), Machine Learning, Reinforcement Learning, and scalable AI infrastructure. I enjoy building production-oriented AI systems, researching LLM security, and solving challenging algorithmic problems.",
+        "Aditya Singh is a Generative AI and Machine Learning Engineer specializing in Retrieval-Augmented Generation (RAG), LLM security, Reinforcement Learning, and scalable AI infrastructure. He builds production-oriented AI systems, researches prompt injection defense, and tackles complex algorithmic challenges.",
     about:
         "Aditya Singh is a Generative AI and Machine Learning Engineer focused on building practical AI systems. His interests include RAG, LLM Security, Reinforcement Learning, NLP, and scalable AI architectures. He enjoys designing modular AI systems and continuously improving software engineering and algorithmic skills.",
     highlights: [
@@ -96,7 +96,7 @@ export const projects = [
         title: "Sentinel RAG",
         tagline: "Security-focused RAG framework",
         description:
-            "Security-focused RAG framework designed to defend against prompt injection, retrieval poisoning, malicious context manipulation, and unsafe inputs.",
+            "Aditya engineered this security-focused RAG framework to defend LLM pipelines against prompt injection, retrieval poisoning, malicious context manipulation, and unsafe user inputs.",
         features: [
             "Regex attack detection",
             "Context validation",
@@ -115,7 +115,7 @@ export const projects = [
         title: "Krypton",
         tagline: "Multi-Agent AI Crypto Trading Assistant",
         description:
-            "An AI-powered crypto trading assistant built with a modular multi-agent architecture that performs real-time market analysis using live market data, technical indicators, news sentiment, risk assessment, and strategy generation.",
+            "He built an AI-powered crypto trading assistant with a modular multi-agent architecture that performs real-time market analysis using live market data, technical indicators, news sentiment, risk assessment, and strategy generation.",
         features: [
             "Multi-Agent Architecture",
             "Real-Time Market Analysis",
@@ -148,7 +148,7 @@ export const projects = [
         title: "PID Threat Taxonomy Research",
         tagline: "Unsupervised Prompt Injection Threat Classification",
         description:
-            "Research project exploring unsupervised threat taxonomy generation for Prompt Injection Detection. The pipeline converts attack prompts into embeddings, clusters them using K-Means into six threat categories, and stores the labeled embeddings in a FAISS vector index for efficient semantic retrieval and similarity-based threat detection.",
+            "In this research project, Aditya explored unsupervised threat taxonomy generation for Prompt Injection Detection. His pipeline converts attack prompts into embeddings, clusters them using K-Means into six threat categories, and indexes them in FAISS for fast semantic threat retrieval.",
         features: [
             "Text Embedding Generation",
             "K-Means Clustering (k = 6)",
@@ -176,7 +176,7 @@ export const projects = [
         title: "Vectra-Orbit",
         tagline: "Enterprise Modular AI Voice Calling Platform",
         description:
-            "Real-time, cascaded AI voice calling platform built with FastAPI, WebSockets, and SQLAlchemy. Engineered for automated voice campaigns with real-time barge-in interruption handling using Silero VAD, sub-second voice pipeline execution (Groq Whisper, Llama 3.3 70B & Edge TTS), automated customer care call forwarding, and granular latency profiling.",
+            "Aditya architected a real-time, cascaded AI voice calling platform built with FastAPI, WebSockets, and SQLAlchemy. It powers automated voice campaigns with real-time barge-in interruption via Silero VAD, sub-second execution (Groq Whisper, Llama 3.3 70B & Edge TTS), automated call forwarding, and granular latency profiling.",
         features: [
             "Cascaded Voice Pipeline (VAD, STT, LLM, TTS)",
             "Real-Time Barge-in & Interruption Handling",
@@ -213,7 +213,7 @@ export const experience = [
         endDate: null,
         current: true,
         description:
-            "Working as an AI Engineer, designing and developing AI-powered solutions, intelligent automation workflows, and production-ready AI systems aligned with business requirements.",
+            "At SISGAIN, Aditya works as an AI Engineer designing and developing AI-powered solutions, intelligent automation workflows, and production-ready AI systems aligned with enterprise requirements.",
         achievements: [
             "Designing and developing AI-powered features and automation workflows for business use cases.",
             "Building and integrating LLM-based applications with existing systems, APIs, and backend infrastructure.",
@@ -245,7 +245,7 @@ export const experience = [
         endDate: "Sep 2026",   // Update if different
         current: false,
         description:
-            "Designed and developed AI-powered automation solutions, conversational assistants, and intelligent workflows to enhance customer engagement and internal operations.",
+            "At The Spiritual Company, Aditya designed and developed AI-powered automation solutions, conversational assistants, and intelligent workflows to elevate customer engagement and internal operations.",
         achievements: [
             "Built AI chat assistant Bhagwati tailored for customer interaction with Bhagwad Geeta teachings.",
             "Developed workflow automation using LLMs and prompt engineering.",
@@ -268,7 +268,7 @@ export const experience = [
     },
     {
         id: "exp-softedge",
-        role: "AI Engineer Intern",
+        role: "ML Engineer Intern",
         company: "SoftEdge Solutions",
         companyUrl: "https://softedgesolution.in/",
         location: "Remote",
@@ -276,21 +276,22 @@ export const experience = [
         endDate: "Nov 2025",
         current: false,
         description:
-            "Developing production-ready Generative AI applications, building RAG systems, AI agents, and backend APIs while collaborating on scalable AI solutions for enterprise use cases.",
+            "During his internship at SoftEdge Solutions, Aditya built and trained end-to-end machine learning and deep learning models—focusing on computer vision pipelines for image classification and object detection, alongside sequence modeling for time-series forecasting.",
         achievements: [
-            "Built Retrieval-Augmented Generation (RAG) pipelines for document intelligence.",
-            "Developed FastAPI backend services for AI-powered applications.",
-            "Integrated LLMs, vector databases, and agentic workflows into production systems.",
-            "Improved response quality through prompt engineering and retrieval optimization.",
+            "Trained and fine-tuned deep learning models for multi-class image classification tasks.",
+            "Implemented and optimized YOLO-based object detection pipelines for real-time visual inference.",
+            "Developed LSTM neural networks to model sequential dependencies and forecast time-series data.",
+            "Built data preprocessing, augmentation, and model evaluation workflows using Python and FastAPI.",
         ],
         tech: [
             "Python",
+            "PyTorch",
+            "TensorFlow",
+            "YOLO",
+            "OpenCV",
+            "Scikit-learn",
             "FastAPI",
-            "LangChain",
-            "LangGraph",
-            "FAISS",
             "Docker",
-            "PostgreSQL",
         ],
         color: "#6366f1",
         icon: "briefcase",
@@ -302,7 +303,7 @@ export const timeline = [
         year: "2023",
         title: "Python & Data Science Foundations",
         description:
-            "Started programming with Python and learned data analysis fundamentals including NumPy, Pandas, and Matplotlib.",
+            "Aditya began his programming journey with Python, mastering data analysis fundamentals with NumPy, Pandas, and Matplotlib.",
         topics: ["Python", "NumPy", "Pandas", "Matplotlib"],
         icon: "database",
     },
@@ -311,7 +312,7 @@ export const timeline = [
         year: "2024",
         title: "Data Structures & Algorithms",
         description:
-            "Strengthened problem-solving skills by solving 150+ DSA problems across LeetCode and GeeksforGeeks.",
+            "He strengthened his algorithmic foundations by solving 150+ Data Structures and Algorithms problems across LeetCode and GeeksforGeeks.",
         topics: ["Data Structures", "C++", "Algorithms", "Problem Solving"],
         icon: "code-2",
     },
@@ -320,7 +321,7 @@ export const timeline = [
         year: "2025",
         title: "Machine Learning & Deep Learning",
         description:
-            "Built a strong understanding of machine learning and deep learning concepts with mathematical intuition and practical implementation.",
+            "Aditya built a strong foundation in machine learning and deep learning, pairing mathematical intuition with hands-on model implementation.",
         topics: ["Machine Learning", "Deep Learning", "Model Evaluation"],
         icon: "trending-up",
     },
@@ -329,7 +330,7 @@ export const timeline = [
         year: "2025-Present",
         title: "Generative AI & AI Security",
         description:
-            "Developing AI applications focused on LLMs, RAG systems, prompt injection detection, and secure AI architectures.",
+            "He is currently focused on building secure Generative AI applications—specializing in LLMs, RAG pipelines, prompt injection detection, and agentic architectures.",
         topics: [
             "LLMs",
             "RAG",
@@ -399,7 +400,7 @@ export const hackathons = [
         role: "AI Developer",
         image: bengaluruImg,
         description:
-            "Built an Agentic workflow , that can perform RAG as well as create and deploy code to solve AI automation challenges.",
+            "Aditya built an agentic workflow capable of performing RAG while autonomously writing and deploying code to solve AI automation challenges.",
         achievements: [
             "Secured Top 20 Finalist position out of 400+ teams",
             "Designed agentic AI that can write and deploy code.",
@@ -415,7 +416,7 @@ export const hackathons = [
         role: "Lead ML Engineer",
         image: mathuraImg,
         description:
-            "Developed a ML based algorithm to detect accident by collecting data from multiple sensors atttached in helmet.",
+            "As Lead ML Engineer, Aditya developed a machine learning algorithm to detect accidents in real time using multi-sensor telemetry embedded in a smart helmet.",
         achievements: [
             "Winner of 'Best Use of AI' track prize",
             "Successfully processed live SSE streaming telemetry to dashboard UI",

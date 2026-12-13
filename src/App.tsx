@@ -1,117 +1,139 @@
-import React, { useState, useEffect } from 'react';
-import { profile } from './data';
-import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { StatsBar } from './components/StatsBar';
-import { AboutSection } from './components/AboutSection';
-import { ProjectsSection } from './components/ProjectsSection';
-import { ExperienceSection } from './components/ExperienceSection';
-import { HackathonsSection } from './components/HackathonsSection';
-import { SkillsSection } from './components/SkillsSection';
-import { TimelineSection } from './components/TimelineSection';
-import { CertificationsSection } from './components/CertificationsSection';
-import { ContactSection } from './components/ContactSection';
-import { Footer } from './components/Footer';
-import { ResumePage } from './components/ResumePage';
+import React, { useEffect, useState } from 'react'
+import { profile } from './data'
+import { Navbar } from './components/Navbar'
+import { Hero } from './components/Hero'
+import { ScrollWipeGallery, type PortfolioProject } from './components/ScrollWipeGallery'
+import { ProjectDrawer } from './components/ProjectDrawer'
+import { ExperienceSection } from './components/ExperienceSection'
+import { TrajectorySection } from './components/TrajectorySection'
+import { StackSection } from './components/StackSection'
+import { ContactSection } from './components/ContactSection'
+import { FinaleSection } from './components/FinaleSection'
+import { ResumePage } from './components/ResumePage'
+import { RoboCompanion } from './components/RoboCompanion'
 
 export const App: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<string>('hero');
-  const [currentView, setCurrentView] = useState<'home' | 'resume'>('home');
+  const [activeSection, setActiveSection] = useState<string>('hero')
+  const [activeProjectIndex, setActiveProjectIndex] = useState<number>(0)
+  const [currentView, setCurrentView] = useState<'home' | 'resume'>('home')
+  const [boringMode, setBoringMode] = useState<boolean>(false)
+  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null)
 
   useEffect(() => {
     const handleRoute = () => {
-      const hash = window.location.hash.toLowerCase();
-      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase()
+      const path = window.location.pathname.toLowerCase()
       if (
         hash === '#/resume' ||
         hash === '#resume' ||
         path.endsWith('/resume') ||
         path.endsWith('/resume.html')
       ) {
-        setCurrentView('resume');
+        setCurrentView('resume')
       } else {
-        setCurrentView('home');
+        setCurrentView('home')
+        setBoringMode(false)
       }
-    };
+    }
 
-    handleRoute();
-    window.addEventListener('hashchange', handleRoute);
-    window.addEventListener('popstate', handleRoute);
+    handleRoute()
+    window.addEventListener('hashchange', handleRoute)
+    window.addEventListener('popstate', handleRoute)
 
     return () => {
-      window.removeEventListener('hashchange', handleRoute);
-      window.removeEventListener('popstate', handleRoute);
-    };
-  }, []);
+      window.removeEventListener('hashchange', handleRoute)
+      window.removeEventListener('popstate', handleRoute)
+    }
+  }, [])
 
   useEffect(() => {
-    if (currentView === 'resume') return;
+    if (currentView === 'resume') return
 
-    // Dynamically set page title from data.ts
-    document.title = `${profile.name} — ${profile.title}`;
+    document.title = `${profile.name} — ${profile.title}`
 
     const sectionIds = [
       'hero',
-      'about',
+      'works',
+      'works-index',
       'experience',
-      'projects',
       'hackathons',
-      'skills',
-      'timeline',
-      'certifications',
+      'trajectory',
+      'stack',
       'contact',
-    ];
+      'finale',
+    ]
 
     const handleScroll = () => {
-      const windowHeight = window.innerHeight;
-
-      // Find the section currently in view
+      const windowHeight = window.innerHeight
       for (const id of sectionIds) {
-        const el = document.getElementById(id);
+        const el = document.getElementById(id)
         if (el) {
-          const rect = el.getBoundingClientRect();
+          const rect = el.getBoundingClientRect()
           if (rect.top <= windowHeight * 0.4 && rect.bottom >= windowHeight * 0.15) {
-            setActiveSection(id);
-            break;
+            setActiveSection(id)
+            break
           }
         }
       }
-    };
+    }
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
 
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [currentView]);
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [currentView])
+
+  const handleShutUpRobot = () => {
+    setBoringMode(true)
+    window.location.hash = '#/resume'
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const handleBackToHome = () => {
-    window.location.hash = '';
-    setCurrentView('home');
-  };
-
-  if (currentView === 'resume') {
-    return <ResumePage onBack={handleBackToHome} />;
+    setBoringMode(false)
+    window.location.hash = ''
+    setCurrentView('home')
+    setActiveSection('hero')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
     <div className="portfolio-app">
-      <div id="top" />
-      <Navbar activeSection={activeSection} />
-      <main id="main-content">
-        <Hero />
-        <StatsBar />
-        <AboutSection />
-        <ExperienceSection />
-        <ProjectsSection />
-        <HackathonsSection />
-        <SkillsSection />
-        <TimelineSection />
-        <CertificationsSection />
-        <ContactSection />
-      </main>
-      <Footer />
-    </div>
-  );
-};
+      {currentView === 'resume' ? (
+        <ResumePage onBack={handleBackToHome} />
+      ) : (
+        <>
+          <div id="top" />
+          <Navbar activeSection={activeSection} />
+          <main id="main-content">
+            <Hero onShutUpRobot={handleShutUpRobot} />
+            <ScrollWipeGallery
+              onSelectProject={setSelectedProject}
+              onActiveProjectChange={setActiveProjectIndex}
+            />
+            <ExperienceSection />
+            <TrajectorySection />
+            <StackSection />
+            <ContactSection />
+            <FinaleSection />
+          </main>
+          <ProjectDrawer
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+          />
+        </>
+      )}
 
-export default App;
+      {(currentView === 'home' || boringMode) && (
+        <RoboCompanion
+          activeSection={activeSection}
+          activeProjectIndex={activeProjectIndex}
+          boringMode={boringMode}
+          onReturnToInteresting={handleBackToHome}
+        />
+      )}
+    </div>
+  )
+}
+
+export default App
