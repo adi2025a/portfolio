@@ -42,14 +42,14 @@ function getWaypoint(
 ): Waypoint {
   if (isPeeking) {
     // Tuck torso behind the left edge of the 680px ProjectDrawer so his body
-    // stays hidden while his tilted head peeks out toward the viewer.
+    // stays hidden while his tilted face peeks out clearly toward the viewer.
     const drawerWidth = Math.min(680, window.innerWidth)
     const edgeNorm = Math.max((window.innerWidth - drawerWidth) / window.innerWidth, 0.1)
     return {
-      xNorm: Math.min(edgeNorm + 0.014, 0.92),
+      xNorm: Math.max(edgeNorm - 0.008, 0.08),
       yNorm: 0.34,
       scale: 0.88,
-      yaw: -0.24,
+      yaw: -0.22,
     }
   }
 
